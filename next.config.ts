@@ -14,9 +14,30 @@ function localDevOrigins() {
   return [...origins];
 }
 
+/** Backend origin for the browser /api proxy. Repairs https:/host values from hosting env vars. */
+function backendOrigin() {
+  let raw = (process.env.API_PROXY_TARGET || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000")
+    .trim()
+    .replace(/\/+$/, "");
+  raw = raw.replace(/^(https?):\/(?!\/)/i, "$1://");
+  raw = raw.replace(/\/api$/i, "");
+  if (!/^https?:\/\//i.test(raw)) {
+    raw = `https://${raw.replace(/^\/+/, "")}`;
+  }
+  return raw;
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: localDevOrigins(),
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendOrigin()}/api/:path*`,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

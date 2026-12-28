@@ -2,19 +2,17 @@ import { getApiBase } from "@/shared/api/base";
 import { api, type ApiResponse } from "@/shared/api/client";
 import { cachedGetJson } from "@/shared/api/http";
 
-const API_BASE = getApiBase();
-
 async function getJson<T>(path: string): Promise<T> {
-  const json = await cachedGetJson<ApiResponse<T>>(`${API_BASE}${path}`);
+  const json = await cachedGetJson<ApiResponse<T>>(`${getApiBase()}${path}`);
   return json.data;
 }
 
 async function getPaginated<T>(path: string) {
-  return cachedGetJson<ApiResponse<T>>(`${API_BASE}${path}`);
+  return cachedGetJson<ApiResponse<T>>(`${getApiBase()}${path}`);
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

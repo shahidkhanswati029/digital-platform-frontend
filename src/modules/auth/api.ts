@@ -5,7 +5,6 @@
 
 import { getApiBase } from "@/shared/api/base";
 
-const API_BASE = getApiBase();
 
 export type AuthUser = {
   id: string;
@@ -27,7 +26,7 @@ export function clearAuthCache() {
 }
 
 async function authFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     ...init,
     credentials: "include",
     headers: {

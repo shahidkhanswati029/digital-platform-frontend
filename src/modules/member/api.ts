@@ -3,7 +3,6 @@ import type { PaginationMeta } from "@/shared/ui/Pagination";
 
 import { getApiBase } from "@/shared/api/base";
 
-const API_BASE = getApiBase();
 
 type ApiOk<T> = { success: true; data: T; meta?: PaginationMeta };
 type ApiErr = { success: false; error: { message: string; code?: string } };
@@ -21,7 +20,7 @@ async function memberFetch<T>(path: string, init?: RequestInit): Promise<Paginat
   }
 
   const request = (async () => {
-    const res = await fetch(`${API_BASE}${path}`, {
+    const res = await fetch(`${getApiBase()}${path}`, {
       ...init,
       credentials: "include",
       cache: "no-store",

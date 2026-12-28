@@ -1,7 +1,5 @@
 import { getApiBase } from "@/shared/api/base";
 
-const API_BASE = getApiBase();
-
 export type RagSource = {
   title: string;
   url: string;
@@ -18,7 +16,7 @@ export type RagAnswer = {
 
 /** Public Ask LGA client. Questions are posted and never stored in the browser cache. */
 export async function askLga(question: string): Promise<RagAnswer> {
-  const res = await fetch(`${API_BASE}/public/rag/ask`, {
+  const res = await fetch(`${getApiBase()}/public/rag/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),

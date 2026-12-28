@@ -5,7 +5,7 @@ import { FeedbackProvider } from "@/shared/feedback";
 import { AppChrome } from "@/shared/layout/AppChrome";
 import { SiteFooter } from "@/shared/layout/SiteFooter";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
-import { getApiBase } from "@/shared/api/base";
+import { getBackendApiBase } from "@/shared/api/base";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -22,7 +22,7 @@ const sans = DM_Sans({
   display: "swap",
 });
 
-const apiOrigin = getApiBase().replace(/\/api\/?$/, "");
+const apiOrigin = getBackendApiBase().replace(/\/api\/?$/, "");
 
 export const metadata: Metadata = {
   title: {

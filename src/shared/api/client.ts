@@ -1,8 +1,6 @@
 import { getApiBase } from "@/shared/api/base";
 import { cachedGetJson } from "@/shared/api/http";
 
-const API_BASE = getApiBase();
-
 export type ApiResponse<T> = {
   success: boolean;
   data: T;
@@ -16,14 +14,14 @@ export type ApiResponse<T> = {
 };
 
 async function getJson<T>(path: string): Promise<T> {
-  const json = await cachedGetJson<ApiResponse<T>>(`${API_BASE}${path}`);
+  const json = await cachedGetJson<ApiResponse<T>>(`${getApiBase()}${path}`);
   return json.data;
 }
 
 async function getPaginated<T>(
   path: string
 ): Promise<{ data: T; meta?: ApiResponse<T>["meta"] }> {
-  const json = await cachedGetJson<ApiResponse<T>>(`${API_BASE}${path}`);
+  const json = await cachedGetJson<ApiResponse<T>>(`${getApiBase()}${path}`);
   return { data: json.data, meta: json.meta };
 }
 
@@ -75,7 +73,7 @@ export type HomePayload = {
 };
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
