@@ -1,6 +1,7 @@
+import { getApiBase } from "@/shared/api/base";
 import { cachedGetJson } from "@/shared/api/http";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API_BASE = getApiBase();
 
 export type ApiResponse<T> = {
   success: boolean;

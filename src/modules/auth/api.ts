@@ -3,7 +3,9 @@
  * credentials: "include" sends/receives the httpOnly JWT cookie.
  */
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+import { getApiBase } from "@/shared/api/base";
+
+const API_BASE = getApiBase();
 
 export type AuthUser = {
   id: string;

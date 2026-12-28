@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { FeedbackProvider } from "@/shared/feedback";
 import { AppChrome } from "@/shared/layout/AppChrome";
 import { SiteFooter } from "@/shared/layout/SiteFooter";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
+import { getApiBase } from "@/shared/api/base";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -20,10 +22,7 @@ const sans = DM_Sans({
   display: "swap",
 });
 
-const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api").replace(
-  /\/api\/?$/,
-  ""
-);
+const apiOrigin = getApiBase().replace(/\/api\/?$/, "");
 
 export const metadata: Metadata = {
   title: {
@@ -68,7 +67,9 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <ThemeProvider>
           <FeedbackProvider>
-            <AppChrome footer={<SiteFooter />}>{children}</AppChrome>
+            <Suspense fallback={null}>
+              <AppChrome footer={<SiteFooter />}>{children}</AppChrome>
+            </Suspense>
           </FeedbackProvider>
         </ThemeProvider>
       </body>

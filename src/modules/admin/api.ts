@@ -1,7 +1,9 @@
 import type { AuthUser } from "@/modules/auth/api";
 import type { PaginationMeta } from "@/shared/ui/Pagination";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+import { getApiBase } from "@/shared/api/base";
+
+const API_BASE = getApiBase();
 
 type ApiOk<T> = { success: true; data: T; meta?: PaginationMeta };
 type ApiErr = { success: false; error: { message: string; code?: string } };

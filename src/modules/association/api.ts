@@ -1,7 +1,8 @@
+import { getApiBase } from "@/shared/api/base";
 import { api, type ApiResponse } from "@/shared/api/client";
 import { cachedGetJson } from "@/shared/api/http";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API_BASE = getApiBase();
 
 async function getJson<T>(path: string): Promise<T> {
   const json = await cachedGetJson<ApiResponse<T>>(`${API_BASE}${path}`);

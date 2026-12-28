@@ -4,34 +4,72 @@ import { associationApi } from "@/modules/association/api";
 
 const PUBLIC_LIFE = { stale: 60, revalidate: 60, expire: 3600 } as const;
 
+const EMPTY_HOME: HomePayload = {
+  meta: {
+    brand: "Leather Garments Association",
+    shortName: "LGA",
+    tagline: "North & Central in Sialkot · South in Karachi.",
+    executiveSeatCount: 22,
+  },
+  regions: [],
+  offices: [],
+  leadership: { officeBearers: [], executiveSeatCount: 22 },
+  services: [],
+  upcomingEvents: [],
+  taStages: [],
+  currency: [],
+  links: [],
+  about: null,
+};
+
+function emptyPage<T>(limit = 20) {
+  return {
+    data: [] as T[],
+    meta: { page: 1, limit, total: 0, totalPages: 1, hasMore: false },
+  };
+}
+
+async function readOr<T>(loader: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await loader();
+  } catch {
+    return fallback;
+  }
+}
+
 export async function getPublicHome(): Promise<HomePayload> {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.home();
+  return readOr(() => api.home(), EMPTY_HOME);
 }
 
 export async function getPublicMeta() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.meta();
+  return readOr(() => api.meta(), EMPTY_HOME.meta);
 }
 
 export async function getPublicOffices() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.offices();
+  return readOr(() => api.offices(), []);
 }
 
 export async function getPublicLeadership() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.leadership();
+  return readOr(() => api.leadership(), {
+    secretariat: [],
+    officeBearers: [],
+    executiveMembers: [],
+    executiveCommittee: [],
+  });
 }
 
 export async function getPublicServices(page = 1, limit = 9) {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.services({ page, limit });
+  return readOr(() => api.services({ page, limit }), emptyPage(limit));
 }
 
 export async function getPublicService(slug: string) {
@@ -47,7 +85,7 @@ export async function getPublicService(slug: string) {
 export async function getPublicEvents(page = 1, limit = 4) {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return api.events({ page, limit });
+  return readOr(() => api.events({ page, limit }), emptyPage(limit));
 }
 
 export async function getPublicPage(slug: string) {
@@ -69,55 +107,58 @@ export async function getPublicDirectory(params: {
 }) {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.directory(params);
+  return readOr(() => associationApi.directory(params), {
+    success: true,
+    ...emptyPage(params.limit ?? 20),
+  });
 }
 
 export async function getPublicGallery() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.gallery();
+  return readOr(() => associationApi.gallery(), []);
 }
 
 export async function getPublicMinutes() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.minutes();
+  return readOr(() => associationApi.minutes(), []);
 }
 
 export async function getPublicBulletin() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.bulletin();
+  return readOr(() => associationApi.bulletin(), []);
 }
 
 export async function getPublicFairs() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.fairs();
+  return readOr(() => associationApi.fairs(), []);
 }
 
 export async function getPublicSeminars() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.seminars();
+  return readOr(() => associationApi.seminars(), []);
 }
 
 export async function getPublicExportStats() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.exportStats();
+  return readOr(() => associationApi.exportStats(), []);
 }
 
 export async function getPublicContacts(kind: "EMBASSY" | "COUNSELOR") {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.contacts(kind);
+  return readOr(() => associationApi.contacts(kind), []);
 }
 
 export async function getPublicLinks() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.links();
+  return readOr(() => associationApi.links(), []);
 }
 
 export async function getPublicOfficials(code: string) {
@@ -133,11 +174,11 @@ export async function getPublicOfficials(code: string) {
 export async function getPublicElection() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.election();
+  return readOr(() => associationApi.election(), null);
 }
 
 export async function getPublicVoters() {
   "use cache";
   cacheLife(PUBLIC_LIFE);
-  return associationApi.voters();
+  return readOr(() => associationApi.voters(), []);
 }

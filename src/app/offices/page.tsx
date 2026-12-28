@@ -1,11 +1,13 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { PageHero } from "@/shared/layout/PageHero";
+import { PageLoader } from "@/shared/feedback";
 import { Reveal, Stagger, StaggerItem } from "@/shared/motion/Reveal";
 import { getPublicOffices } from "@/shared/api/public-data";
 
 export const metadata = { title: "Offices" };
 
-export default async function OfficesPage() {
+async function OfficesBody() {
   const offices = await getPublicOffices();
 
   return (
@@ -67,5 +69,13 @@ export default async function OfficesPage() {
         </Stagger>
       </section>
     </>
+  );
+}
+
+export default function OfficesPage() {
+  return (
+    <Suspense fallback={<PageLoader label="Loading offices" />}>
+      <OfficesBody />
+    </Suspense>
   );
 }
