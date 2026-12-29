@@ -150,8 +150,8 @@ export default function ApplyPage() {
                   <option value="" disabled>
                     Select region
                   </option>
-                  <option value="NORTH_CENTRAL">North &amp; Central — Sialkot</option>
-                  <option value="SOUTH">South — Karachi</option>
+                  <option value="NORTH_CENTRAL">North — Sialkot</option>
+                  <option value="SOUTH">South &amp; Central — Karachi</option>
                 </select>
               </label>
               <label className="block text-sm">

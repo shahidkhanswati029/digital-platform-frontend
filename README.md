@@ -71,8 +71,8 @@ Leave the Firebase values empty if browser push is not configured. The rest of t
 
 Application regions use stable codes:
 
-- `NORTH_CENTRAL` — North & Central, Sialkot office
-- `SOUTH` — South, Karachi office
+- `NORTH_CENTRAL` — North, Sialkot office
+- `SOUTH` — South & Central, Karachi office
 
 Directory listings keep their own zone names, including Northern Zone and Southern Zone.
 

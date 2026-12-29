@@ -12,7 +12,7 @@ async function SecretariatBody() {
     <>
       <PageHero
         title="Secretariat"
-        subtitle="North & Central office in Sialkot and South office in Karachi."
+        subtitle="North office in Sialkot and South & Central office in Karachi."
       />
       <LeadershipPageBody
         title="Secretariat"

@@ -8,7 +8,7 @@ const EMPTY_HOME: HomePayload = {
   meta: {
     brand: "Leather Garments Association",
     shortName: "LGA",
-    tagline: "North & Central in Sialkot · South in Karachi.",
+    tagline: "North in Sialkot · South & Central in Karachi.",
     executiveSeatCount: 22,
   },
   regions: [],

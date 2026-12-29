@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getPublicMeta, getPublicOffices } from "@/shared/api/public-data";
 import { BrandLogo } from "@/shared/layout/BrandLogo";
 import { SocialLinks } from "@/shared/layout/SocialLinks";
+import { displayOfficeRegionLabel } from "@/shared/regions";
 
 export async function SiteFooter() {
   let brand = "Leather Garments Association";
@@ -76,7 +77,7 @@ export async function SiteFooter() {
             offices.map((office) => (
               <div key={office.city}>
                 <p>
-                  {office.regionLabel || office.city} — {office.addressLine1}
+                  {displayOfficeRegionLabel(office.city, office.regionLabel) || office.city} — {office.addressLine1}
                 </p>
                 {office.addressLine2 ? <p>{office.addressLine2}</p> : null}
                 {office.phone ? <p>{office.phone}</p> : null}

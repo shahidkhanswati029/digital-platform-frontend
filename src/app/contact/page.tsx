@@ -4,7 +4,7 @@ import { PageLoader } from "@/shared/feedback";
 import { getPublicOffices } from "@/shared/api/public-data";
 import { ContactForm } from "@/modules/association/ContactForm";
 import { SocialLinks } from "@/shared/layout/SocialLinks";
-import { OFFICIAL_OFFICE_CONTACTS } from "@/shared/regions";
+import { displayOfficeRegionLabel, OFFICIAL_OFFICE_CONTACTS } from "@/shared/regions";
 
 export const metadata = { title: "Contact us" };
 
@@ -14,7 +14,7 @@ async function ContactBody() {
     <>
       <PageHero
         title="Contact us"
-        subtitle="North & Central in Sialkot · South in Karachi."
+        subtitle="North in Sialkot · South & Central in Karachi."
         eyebrow="Secretariat"
       />
       <section className="container-page grid gap-10 py-16 md:grid-cols-2 md:py-24">
@@ -23,7 +23,7 @@ async function ContactBody() {
             const official = OFFICIAL_OFFICE_CONTACTS[office.city];
             return (
               <article key={office.id} className="border border-line bg-paper p-6">
-                <p className="text-xs tracking-[0.18em] text-brass">{office.regionLabel}</p>
+                <p className="text-xs tracking-[0.18em] text-brass">{displayOfficeRegionLabel(office.city, office.regionLabel)}</p>
                 <h2 className="mt-2 font-display text-3xl text-ink">{office.city}</h2>
                 {official?.contact ? <p className="mt-3 text-sm text-ink">{official.contact}</p> : null}
                 <p className="mt-2 text-sm text-muted">{office.addressLine1}</p>

@@ -8,6 +8,7 @@ import type { HomePayload } from "@/shared/api/client";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Reveal, Stagger, StaggerItem } from "@/shared/motion/Reveal";
 import { LgaAssistant } from "@/modules/rag/LgaAssistant";
+import { displayOfficeRegionLabel, displayRegionDescription, displayRegionName, displayTagline } from "@/shared/regions";
 
 const leadershipLinks = [
   { href: "/leadership/secretariat", label: "Secretariat" },
@@ -85,7 +86,7 @@ export function LandingView({ data }: { data: HomePayload }) {
               transition={{ duration: 0.6, delay: 0.12 }}
               className="section-label hero-copy-accent"
             >
-              Pakistan · North & Central · South
+              Pakistan · North · South & Central
             </motion.p>
             <motion.span
               aria-hidden
@@ -111,7 +112,7 @@ export function LandingView({ data }: { data: HomePayload }) {
               transition={{ duration: 0.7, delay: 0.4 }}
               className="hero-copy-muted mt-5 max-w-xl text-base md:text-lg"
             >
-              {data.meta.tagline}
+              {displayTagline(data.meta.tagline)}
             </motion.p>
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 18 }}
@@ -158,8 +159,8 @@ export function LandingView({ data }: { data: HomePayload }) {
           </Reveal>
           {data.regions.map((region, i) => (
             <Reveal key={region.id} delay={0.08 * (i + 1)}>
-              <p className="text-sm text-brass">{region.name}</p>
-              <p className="mt-1 text-sm text-white/55">{region.description}</p>
+              <p className="text-sm text-brass">{displayRegionName(region.code, region.name)}</p>
+              <p className="mt-1 text-sm text-white/55">{displayRegionDescription(region.code, region.description)}</p>
             </Reveal>
           ))}
           <Reveal delay={0.3}>
@@ -320,7 +321,7 @@ export function LandingView({ data }: { data: HomePayload }) {
                   />
                 )}
                 <div className="relative z-10 flex h-full min-h-[240px] flex-col justify-end p-8">
-                  <p className="text-xs tracking-[0.2em] text-brass">{office.regionLabel.toUpperCase()}</p>
+                  <p className="text-xs tracking-[0.2em] text-brass">{displayOfficeRegionLabel(office.city, office.regionLabel).toUpperCase()}</p>
                   <h3 className="mt-3 font-display text-3xl">{office.city}</h3>
                   <p className="mt-2 text-sm text-brand-paper/80">{office.addressLine1}</p>
                 </div>

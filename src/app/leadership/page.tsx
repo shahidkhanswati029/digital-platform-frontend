@@ -6,7 +6,7 @@ const sections = [
   {
     href: "/leadership/secretariat",
     title: "Secretariat",
-    text: "North & Central office in Sialkot and South office in Karachi.",
+    text: "North office in Sialkot and South & Central office in Karachi.",
   },
   {
     href: "/leadership/officials/SEC_CENTRAL",

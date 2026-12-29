@@ -6,6 +6,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState, Panel } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { displayOfficeRegionLabel, displayRegionDescription, displayRegionName } from "@/shared/regions";
 
 type Office = {
   id: string;
@@ -56,7 +57,7 @@ export default function AdminOfficesPage() {
       <AdminPageIntro
         eyebrow="Presence"
         title="Regions & offices"
-        subtitle="North & Central (Sialkot) and South (Karachi) offices used across the public site."
+        subtitle="North (Sialkot) and South & Central (Karachi) offices used across the public site."
       />
 
       <AdminFilters>
@@ -75,8 +76,8 @@ export default function AdminOfficesPage() {
             className={adminFilterControlClass}
           >
             <option value="">All regions</option>
-            <option value="NORTH_CENTRAL">North & Central — Sialkot</option>
-            <option value="SOUTH">South — Karachi</option>
+            <option value="NORTH_CENTRAL">North — Sialkot</option>
+            <option value="SOUTH">South & Central — Karachi</option>
           </select>
         </AdminFilterField>
       </AdminFilters>
@@ -97,9 +98,9 @@ export default function AdminOfficesPage() {
                   transition={{ delay: 0.06 * i }}
                   className="border-l-2 border-brass pl-4"
                 >
-                  <p className="text-sm font-semibold text-ink">{region.name}</p>
+                  <p className="text-sm font-semibold text-ink">{displayRegionName(region.code, region.name)}</p>
                   <p className="text-xs text-brass">{region.code}</p>
-                  <p className="mt-1 text-sm text-muted">{region.description}</p>
+                  <p className="mt-1 text-sm text-muted">{displayRegionDescription(region.code, region.description)}</p>
                 </motion.li>
               ))}
             </ul>
@@ -121,7 +122,7 @@ export default function AdminOfficesPage() {
                   className="border border-line bg-mist/40 p-4"
                 >
                   <p className="text-[11px] tracking-[0.18em] text-brass">
-                    {office.regionLabel.toUpperCase()}
+                    {displayOfficeRegionLabel(office.city, office.regionLabel).toUpperCase()}
                   </p>
                   <h2 className="mt-2 font-display text-3xl text-ink">{office.city}</h2>
                   <p className="mt-2 text-sm text-muted">{office.addressLine1}</p>

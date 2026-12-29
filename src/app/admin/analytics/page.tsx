@@ -60,8 +60,8 @@ export default function AdminAnalyticsPage() {
             className={adminFilterControlClass}
           >
             <option value="">All regions</option>
-            <option value="NORTH_CENTRAL">North & Central — Sialkot</option>
-            <option value="SOUTH">South — Karachi</option>
+            <option value="NORTH_CENTRAL">North — Sialkot</option>
+            <option value="SOUTH">South & Central — Karachi</option>
           </select>
         </AdminFilterField>
         <AdminFilterField label="Application status">

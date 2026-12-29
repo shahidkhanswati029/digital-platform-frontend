@@ -4,6 +4,7 @@ import { PageHero } from "@/shared/layout/PageHero";
 import { PageLoader } from "@/shared/feedback";
 import { Reveal, Stagger, StaggerItem } from "@/shared/motion/Reveal";
 import { getPublicOffices } from "@/shared/api/public-data";
+import { displayOfficeRegionLabel } from "@/shared/regions";
 
 export const metadata = { title: "Offices" };
 
@@ -14,7 +15,7 @@ async function OfficesBody() {
     <>
       <PageHero
         title="Regional offices"
-        subtitle="North & Central share Sialkot. South operates from Karachi."
+        subtitle="North operates from Sialkot. South & Central share Karachi."
         eyebrow="Presence"
       />
       <section className="container-page py-16 md:py-24">
@@ -42,7 +43,7 @@ async function OfficesBody() {
                 <div className="relative z-10 flex h-full min-h-[360px] flex-col justify-end p-8 md:p-10">
                   <Reveal>
                     <p className="text-xs tracking-[0.22em] text-brass">
-                      {office.regionLabel.toUpperCase()}
+                      {displayOfficeRegionLabel(office.city, office.regionLabel).toUpperCase()}
                     </p>
                     <h2 className="mt-3 font-display text-4xl">{office.city}</h2>
                     <p className="mt-3 text-sm text-mist/85">{office.addressLine1}</p>
