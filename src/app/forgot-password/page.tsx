@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { PageHero } from "@/shared/layout/PageHero";
 import { authApi } from "@/modules/auth/api";
 import { LoadingButton, Modal, OverlayLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 export default function ForgotPasswordPage() {
   const toast = useToast();
@@ -13,6 +14,8 @@ export default function ForgotPasswordPage() {
   const [devLink, setDevLink] = useState("");
   const [devOpen, setDevOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -26,7 +29,10 @@ export default function ForgotPasswordPage() {
         setDevOpen(true);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Request failed", "Reset failed");
+      const message = userFacingError(err, "Request failed");
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, "Reset failed");
     } finally {
       setLoading(false);
     }
@@ -87,6 +93,16 @@ export default function ForgotPasswordPage() {
       >
         <p className="break-all text-xs text-brass">{devLink}</p>
       </Modal>
+      <Modal
+        open={errorOpen}
+        title="Reset failed"
+        description={errorMessage}
+        confirmLabel="Try again"
+        showCancel={false}
+        tone="danger"
+        onConfirm={() => setErrorOpen(false)}
+        onClose={() => setErrorOpen(false)}
+      />
     </>
   );
 }

@@ -7,7 +7,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { authApi, type AuthUser } from "@/modules/auth/api";
 import { isAdminRole } from "@/modules/admin/api";
 import { adminNav } from "@/modules/admin/nav";
-import { OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { OverlayLoader, PageLoader, UnavailableNotice, useToast } from "@/shared/feedback";
+import { isUnauthorizedError, userFacingError } from "@/shared/api/request";
 import { BrandLogo } from "@/shared/layout/BrandLogo";
 import ThemeModeButton from "@/shared/theme/ThemeModeButton";
 
@@ -20,9 +21,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [checking, setChecking] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setChecking(true);
+    setAuthError("");
     (async () => {
       try {
         const data = await authApi.me();
@@ -42,9 +47,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
           return;
         }
         setUser(data.user);
-      } catch {
+      } catch (err) {
         if (!alive) return;
-        router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+        if (isUnauthorizedError(err)) {
+          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          return;
+        }
+        const message = userFacingError(err, "The server is not responding. Please wait a moment and try again.");
+        setAuthError(message);
+        toast.error(message, "Server unavailable");
       } finally {
         if (alive) setChecking(false);
       }
@@ -54,7 +65,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     };
     // Intentionally once per mount / path change for auth gate
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, router]);
+  }, [pathname, router, retryTick]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -86,7 +97,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return <PageLoader fullScreen label="Opening admin" />;
   }
 
-  if (!user) return null;
+  if (authError) {
+    return (
+      <UnavailableNotice
+        message={authError}
+        retrying={checking}
+        onRetry={() => setRetryTick((value) => value + 1)}
+      />
+    );
+  }
+
+  if (!user) return <PageLoader fullScreen label="Opening admin" />;
 
   const groups = [
     { key: "core", label: "Operations" },

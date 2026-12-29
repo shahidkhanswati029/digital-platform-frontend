@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { askLga, type RagSource } from "./api";
+import { Spinner } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 type ChatMessage = {
   id: string;
@@ -65,7 +67,7 @@ export function LgaAssistant() {
         {
           id: `${Date.now()}-e`,
           role: "assistant",
-          text: err instanceof Error ? err.message : "I could not get an answer just now. Please try again.",
+          text: userFacingError(err, "I could not get an answer just now. Please try again."),
         },
       ]);
     } finally {
@@ -123,7 +125,12 @@ export function LgaAssistant() {
                 ) : null}
               </div>
             ))}
-            {loading ? <p className="text-xs text-muted">Looking through published LGA pages…</p> : null}
+            {loading ? (
+              <p className="flex items-center gap-2 text-xs text-muted">
+                <Spinner size="sm" label="Looking through published LGA pages" />
+                Looking through published LGA pages…
+              </p>
+            ) : null}
             <div ref={endRef} />
           </div>
           <div className="shrink-0 border-t border-line px-3 py-3">

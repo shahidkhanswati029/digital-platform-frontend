@@ -4,6 +4,7 @@
  */
 
 import { getApiBase } from "@/shared/api/base";
+import { apiFetch } from "@/shared/api/request";
 
 
 export type AuthUser = {
@@ -26,7 +27,7 @@ export function clearAuthCache() {
 }
 
 async function authFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${getApiBase()}${path}`, {
+  const json = await apiFetch<ApiOk<T> | ApiErr>(`${getApiBase()}${path}`, {
     ...init,
     credentials: "include",
     headers: {
@@ -34,14 +35,8 @@ async function authFetch<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers || {}),
     },
   });
-
-  const json = (await res.json()) as ApiOk<T> | ApiErr;
-  if (!res.ok || !json.success) {
-    const message =
-      !json.success && json.error?.message
-        ? json.error.message
-        : `Request failed (${res.status})`;
-    throw new Error(message);
+  if (!json.success) {
+    throw new Error(json.error?.message || "Request failed");
   }
   return json.data;
 }

@@ -1,3 +1,5 @@
+import { apiFetch } from "@/shared/api/request";
+
 const memory = new Map<string, { expires: number; value: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
 
@@ -33,11 +35,7 @@ export async function cachedGetJson<T>(url: string, options: CacheOptions = {}):
       init.cache = "default";
     }
 
-    const res = await fetch(url, init);
-    if (!res.ok) {
-      throw new Error(`API ${url} failed: ${res.status}`);
-    }
-    const json = (await res.json()) as T;
+    const json = await apiFetch<T>(url, init);
     if (!isServer()) {
       memory.set(url, { expires: Date.now() + ttlMs, value: json });
     }

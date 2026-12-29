@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { LoadingButton, Modal, OverlayLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 type Field = {
   name: string;
@@ -27,6 +28,8 @@ export function PublicForm({
   const [pending, setPending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [draft, setDraft] = useState<Record<string, string> | null>(null);
   const [result, setResult] = useState<{ id: string; message: string } | null>(null);
   const [formEl, setFormEl] = useState<HTMLFormElement | null>(null);
@@ -52,7 +55,10 @@ export function PublicForm({
       toast.success(res.message, "Submitted");
       formEl?.reset();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not submit", "Submit failed");
+      const message = userFacingError(err, "Could not submit");
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, "Submit failed");
     } finally {
       setPending(false);
     }
@@ -118,6 +124,19 @@ export function PublicForm({
       >
         {result ? <p className="text-xs text-muted">Reference: {result.id}</p> : null}
       </Modal>
+      <Modal
+        open={errorOpen}
+        title="Submit failed"
+        description={errorMessage}
+        confirmLabel="Try again"
+        cancelLabel="Close"
+        tone="danger"
+        onConfirm={() => {
+          setErrorOpen(false);
+          setConfirmOpen(true);
+        }}
+        onClose={() => setErrorOpen(false)}
+      />
     </>
   );
 }

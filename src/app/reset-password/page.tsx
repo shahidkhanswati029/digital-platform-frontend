@@ -7,7 +7,8 @@ import { motion } from "framer-motion";
 import { PageHero } from "@/shared/layout/PageHero";
 import { authApi } from "@/modules/auth/api";
 import { PasswordField } from "@/modules/auth/PasswordField";
-import { LoadingButton, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { LoadingButton, Modal, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 function ResetPasswordForm() {
   const search = useSearchParams();
@@ -18,10 +19,14 @@ function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
+      setErrorMessage("Passwords do not match");
+      setErrorOpen(true);
       toast.error("Passwords do not match", "Check fields");
       return;
     }
@@ -31,7 +36,10 @@ function ResetPasswordForm() {
       toast.success(data.message, "Password updated");
       setTimeout(() => router.push("/login"), 900);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Reset failed", "Update failed");
+      const message = userFacingError(err, "Reset failed");
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, "Update failed");
     } finally {
       setLoading(false);
     }
@@ -50,6 +58,7 @@ function ResetPasswordForm() {
   }
 
   return (
+    <>
     <motion.form
       onSubmit={onSubmit}
       initial={{ opacity: 0, y: 16 }}
@@ -80,6 +89,17 @@ function ResetPasswordForm() {
         Update password
       </LoadingButton>
     </motion.form>
+    <Modal
+      open={errorOpen}
+      title="Update failed"
+      description={errorMessage}
+      confirmLabel="Try again"
+      showCancel={false}
+      tone="danger"
+      onConfirm={() => setErrorOpen(false)}
+      onClose={() => setErrorOpen(false)}
+    />
+    </>
   );
 }
 

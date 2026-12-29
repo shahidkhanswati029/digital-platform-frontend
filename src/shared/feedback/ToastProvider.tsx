@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       dismiss,
       success: (message, title = "Success") => push({ message, title, tone: "success" }),
       error: (message, title = "Something went wrong") =>
-        push({ message, title, tone: "error", durationMs: 5600 }),
+        push({ message, title, tone: "error", durationMs: 7000 }),
       info: (message, title = "Notice") => push({ message, title, tone: "info" }),
     }),
     [push, dismiss]
@@ -79,6 +79,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-x-0 top-20 z-[100] flex flex-col items-end gap-3 px-4 md:top-24 md:px-6"
         aria-live="polite"
         aria-relevant="additions"
+        role="status"
       >
         <AnimatePresence initial={false}>
           {toasts.map((toast) => (
@@ -89,6 +90,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, x: 0 }}
               exit={{ opacity: 0, x: 28, transition: { duration: 0.2 } }}
               className={`pointer-events-auto w-full max-w-sm border bg-paper p-4 shadow-[0_18px_50px_rgba(12,11,10,0.16)] ${toneBorder(toast.tone)}`}
+              role={toast.tone === "error" ? "alert" : "status"}
             >
               <div className="flex items-start gap-3">
                 <ToneMark tone={toast.tone} />
@@ -96,7 +98,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   {toast.title ? (
                     <p className="text-sm font-semibold text-ink">{toast.title}</p>
                   ) : null}
-                  <p className="mt-0.5 text-sm text-muted">{toast.message}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink/80">{toast.message}</p>
                 </div>
                 <button
                   type="button"

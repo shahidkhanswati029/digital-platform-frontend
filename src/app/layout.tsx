@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
-import { FeedbackProvider } from "@/shared/feedback";
+import { FeedbackProvider, PageLoader } from "@/shared/feedback";
 import { AppChrome } from "@/shared/layout/AppChrome";
 import { SiteFooter } from "@/shared/layout/SiteFooter";
 import { ThemeProvider } from "@/shared/theme/ThemeProvider";
@@ -67,7 +67,7 @@ export default function RootLayout({
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <ThemeProvider>
           <FeedbackProvider>
-            <Suspense fallback={null}>
+            <Suspense fallback={<PageLoader fullScreen label="Loading" />}>
               <AppChrome footer={<SiteFooter />}>{children}</AppChrome>
             </Suspense>
           </FeedbackProvider>

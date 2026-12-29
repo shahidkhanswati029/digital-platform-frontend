@@ -72,6 +72,13 @@ async function DirectoryBody({ searchParams }: Props) {
           </Link>
         </div>
 
+        {rows.length === 0 ? (
+          <p className="border border-line bg-paper p-8 text-center text-sm text-muted">
+            {params.q || zone
+              ? "No members match this search."
+              : "Directory records could not be loaded. The server may not be responding. Please try again shortly."}
+          </p>
+        ) : (
         <div className="overflow-x-auto border border-line">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-mist text-xs tracking-wide text-muted">
@@ -102,6 +109,7 @@ async function DirectoryBody({ searchParams }: Props) {
             </tbody>
           </table>
         </div>
+        )}
         {meta ? (
           <PaginationLinks
             meta={meta}

@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import { authApi } from "@/modules/auth/api";
 import { defaultHomeForRole } from "@/modules/member/api";
 import { PasswordField } from "@/modules/auth/PasswordField";
-import { LoadingButton, OverlayLoader, useToast } from "@/shared/feedback";
+import { LoadingButton, Modal, OverlayLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [nextPath, setNextPath] = useState("");
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -35,7 +38,10 @@ export default function LoginPage() {
       router.push(destination);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Login failed", "Sign in failed");
+      const message = userFacingError(err, "Login failed");
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, "Sign in failed");
     } finally {
       setLoading(false);
     }
@@ -125,6 +131,16 @@ export default function LoginPage() {
           </p>
         </motion.form>
       </div>
+      <Modal
+        open={errorOpen}
+        title="Sign in failed"
+        description={errorMessage}
+        confirmLabel="Try again"
+        showCancel={false}
+        tone="danger"
+        onConfirm={() => setErrorOpen(false)}
+        onClose={() => setErrorOpen(false)}
+      />
     </div>
   );
 }

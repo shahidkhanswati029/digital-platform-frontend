@@ -8,7 +8,8 @@ import { authApi, type AuthUser } from "@/modules/auth/api";
 import { isAdminRole } from "@/modules/admin/api";
 import { isMemberPortalRole } from "@/modules/member/api";
 import { memberNav } from "@/modules/member/nav";
-import { OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { OverlayLoader, PageLoader, UnavailableNotice, useToast } from "@/shared/feedback";
+import { isUnauthorizedError, userFacingError } from "@/shared/api/request";
 import { BrandLogo } from "@/shared/layout/BrandLogo";
 import ThemeModeButton from "@/shared/theme/ThemeModeButton";
 
@@ -21,9 +22,13 @@ export function MemberShell({ children }: { children: ReactNode }) {
   const [checking, setChecking] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setChecking(true);
+    setAuthError("");
     (async () => {
       try {
         const data = await authApi.me();
@@ -39,9 +44,15 @@ export function MemberShell({ children }: { children: ReactNode }) {
           return;
         }
         setUser(data.user);
-      } catch {
+      } catch (err) {
         if (!alive) return;
-        router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+        if (isUnauthorizedError(err)) {
+          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          return;
+        }
+        const message = userFacingError(err, "The server is not responding. Please wait a moment and try again.");
+        setAuthError(message);
+        toast.error(message, "Server unavailable");
       } finally {
         if (alive) setChecking(false);
       }
@@ -50,7 +61,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, router]);
+  }, [pathname, router, retryTick]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -79,7 +90,16 @@ export function MemberShell({ children }: { children: ReactNode }) {
   }
 
   if (checking) return <PageLoader fullScreen label="Opening member portal" />;
-  if (!user) return null;
+  if (authError) {
+    return (
+      <UnavailableNotice
+        message={authError}
+        retrying={checking}
+        onRetry={() => setRetryTick((value) => value + 1)}
+      />
+    );
+  }
+  if (!user) return <PageLoader fullScreen label="Opening member portal" />;
 
   return (
     <div className="relative h-[100svh] overflow-hidden bg-[radial-gradient(circle_at_top_right,rgba(184,149,108,0.14),transparent_36%),linear-gradient(180deg,var(--mist),var(--paper))] text-ink">

@@ -19,6 +19,11 @@ async function OfficesBody() {
         eyebrow="Presence"
       />
       <section className="container-page py-16 md:py-24">
+        {offices.length === 0 ? (
+          <p className="border border-line bg-paper p-8 text-center text-sm text-muted">
+            Office details could not be loaded. The server may not be responding. Please try again shortly.
+          </p>
+        ) : (
         <Stagger className="grid gap-5 lg:grid-cols-2">
           {offices.map((office, i) => (
             <StaggerItem key={office.id}>
@@ -68,6 +73,7 @@ async function OfficesBody() {
             </StaggerItem>
           ))}
         </Stagger>
+        )}
       </section>
     </>
   );

@@ -2,6 +2,7 @@ import type { AuthUser } from "@/modules/auth/api";
 import type { PaginationMeta } from "@/shared/ui/Pagination";
 
 import { getApiBase } from "@/shared/api/base";
+import { apiFetch } from "@/shared/api/request";
 
 
 type ApiOk<T> = { success: true; data: T; meta?: PaginationMeta };
@@ -20,7 +21,7 @@ async function memberFetch<T>(path: string, init?: RequestInit): Promise<Paginat
   }
 
   const request = (async () => {
-    const res = await fetch(`${getApiBase()}${path}`, {
+    const json = await apiFetch<ApiOk<T> | ApiErr>(`${getApiBase()}${path}`, {
       ...init,
       credentials: "include",
       cache: "no-store",
@@ -29,16 +30,8 @@ async function memberFetch<T>(path: string, init?: RequestInit): Promise<Paginat
         ...(init?.headers || {}),
       },
     });
-
-    const json = (await res.json()) as ApiOk<T> | ApiErr;
-    if (!res.ok || !json.success) {
-      const message =
-        !json.success && json.error?.message
-          ? json.error.message
-          : `Request failed (${res.status})`;
-      const err = new Error(message) as Error & { status?: number };
-      err.status = res.status;
-      throw err;
+    if (!json.success) {
+      throw new Error(json.error?.message || "Request failed");
     }
     return { data: json.data, meta: json.meta };
   })();

@@ -6,6 +6,7 @@ import { PageHero } from "@/shared/layout/PageHero";
 import { Reveal } from "@/shared/motion/Reveal";
 import { api } from "@/shared/api/client";
 import { LoadingButton, Modal, OverlayLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { applicationRegionLabel } from "@/shared/regions";
 
 type ApplyPayload = {
@@ -24,6 +25,8 @@ export default function ApplyPage() {
   const [pending, setPending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [draft, setDraft] = useState<ApplyPayload | null>(null);
   const [formEl, setFormEl] = useState<HTMLFormElement | null>(null);
 
@@ -58,10 +61,10 @@ export default function ApplyPage() {
       toast.success(result.message, "Application submitted");
       formEl?.reset();
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not submit application",
-        "Submit failed"
-      );
+      const message = userFacingError(err, "Could not submit application");
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, "Submit failed");
     } finally {
       setPending(false);
     }
@@ -229,6 +232,20 @@ export default function ApplyPage() {
           <p className="text-xs tracking-wide text-muted">Reference: {submitted.id}</p>
         ) : null}
       </Modal>
+
+      <Modal
+        open={errorOpen}
+        title="Submit failed"
+        description={errorMessage}
+        confirmLabel="Try again"
+        cancelLabel="Close"
+        tone="danger"
+        onConfirm={() => {
+          setErrorOpen(false);
+          setConfirmOpen(true);
+        }}
+        onClose={() => setErrorOpen(false)}
+      />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { getApiBase } from "@/shared/api/base";
+import { apiFetch } from "@/shared/api/request";
 
 export type RagSource = {
   title: string;
@@ -16,18 +17,18 @@ export type RagAnswer = {
 
 /** Public Ask LGA client. Questions are posted and never stored in the browser cache. */
 export async function askLga(question: string): Promise<RagAnswer> {
-  const res = await fetch(`${getApiBase()}/public/rag/ask`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-  const json = (await res.json()) as {
+  const json = await apiFetch<{
     success: boolean;
     data?: RagAnswer;
     error?: { message?: string };
-  };
-  if (!res.ok || !json.success || !json.data) {
-    throw new Error(json.error?.message || "Could not get an answer");
+  }>(`${getApiBase()}/public/rag/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+    timeoutMs: 60000,
+  });
+  if (!json.data) {
+    throw new Error("Could not get an answer");
   }
   return json.data;
 }
