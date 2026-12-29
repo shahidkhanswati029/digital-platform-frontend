@@ -56,6 +56,7 @@ export function PublicForm({
       formEl?.reset();
     } catch (err) {
       const message = userFacingError(err, "Could not submit");
+      setConfirmOpen(false);
       setErrorMessage(message);
       setErrorOpen(true);
       toast.error(message, "Submit failed");
@@ -67,6 +68,13 @@ export function PublicForm({
   return (
     <>
       <OverlayLoader open={pending} label="Submitting…" />
+      {result ? (
+        <div className="mb-6 border border-brass/40 bg-mist p-5" role="status">
+          <p className="font-medium text-ink">Received</p>
+          <p className="mt-1 text-sm text-muted">{result.message}</p>
+          <p className="mt-2 text-xs text-muted">Reference: {result.id}</p>
+        </div>
+      ) : null}
       <form onSubmit={handleSubmit} className="grid gap-5 md:grid-cols-2">
         {fields.map((field) => (
           <label

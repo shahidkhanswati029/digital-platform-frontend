@@ -14,6 +14,7 @@ export default function ForgotPasswordPage() {
   const [devLink, setDevLink] = useState("");
   const [devOpen, setDevOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   const [errorOpen, setErrorOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -21,8 +22,10 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     setDevLink("");
+    setSuccessMessage("");
     try {
       const data = await authApi.forgotPassword(email);
+      setSuccessMessage(data.message);
       toast.success(data.message, "Check your email");
       if (data.devResetUrl) {
         setDevLink(data.devResetUrl);
@@ -64,6 +67,11 @@ export default function ForgotPasswordPage() {
               placeholder="you@company.com"
             />
           </label>
+          {successMessage ? (
+            <p className="mt-6 border border-brass/40 bg-mist px-4 py-3 text-sm text-ink" role="status">
+              {successMessage}
+            </p>
+          ) : null}
           <LoadingButton
             type="submit"
             loading={loading}

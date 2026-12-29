@@ -27,6 +27,7 @@ export default function ApplyPage() {
   const [successOpen, setSuccessOpen] = useState(false);
   const [errorOpen, setErrorOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [formError, setFormError] = useState("");
   const [draft, setDraft] = useState<ApplyPayload | null>(null);
   const [formEl, setFormEl] = useState<HTMLFormElement | null>(null);
 
@@ -47,6 +48,7 @@ export default function ApplyPage() {
 
     setDraft(payload);
     setFormEl(form);
+    setFormError("");
     setConfirmOpen(true);
   }
 
@@ -56,12 +58,15 @@ export default function ApplyPage() {
     try {
       const result = await api.applyMembership(draft);
       setConfirmOpen(false);
+      setFormError("");
       setSubmitted({ id: result.id, message: result.message });
       setSuccessOpen(true);
       toast.success(result.message, "Application submitted");
       formEl?.reset();
     } catch (err) {
       const message = userFacingError(err, "Could not submit application");
+      setConfirmOpen(false);
+      setFormError(message);
       setErrorMessage(message);
       setErrorOpen(true);
       toast.error(message, "Submit failed");
@@ -80,11 +85,12 @@ export default function ApplyPage() {
       />
       <section className="container-page py-16 md:py-24">
         <Reveal className="mx-auto max-w-4xl">
-          {submitted && !successOpen ? (
+          {submitted ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               className="border border-brass/40 bg-mist p-10 text-center"
+              role="status"
             >
               <h2 className="font-display text-3xl text-ink">Application received</h2>
               <p className="mt-3 text-muted">{submitted.message}</p>
@@ -95,6 +101,7 @@ export default function ApplyPage() {
                 onClick={() => {
                   setSubmitted(null);
                   setDraft(null);
+                  setSuccessOpen(false);
                 }}
               >
                 Submit another application
@@ -102,6 +109,11 @@ export default function ApplyPage() {
             </motion.div>
           ) : (
             <form onSubmit={onSubmit} className="grid gap-5 md:grid-cols-2">
+              {formError ? (
+                <p className="md:col-span-2 border border-red-700/30 bg-paper px-4 py-3 text-sm text-ink" role="alert">
+                  {formError}
+                </p>
+              ) : null}
               <label className="block text-sm">
                 <span className="text-muted">Full name</span>
                 <input
