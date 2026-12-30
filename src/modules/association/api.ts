@@ -27,6 +27,7 @@ export type CmsPage = {
   title: string;
   summary: string;
   body: string;
+  imageUrl?: string;
 };
 
 export type DirectoryMember = {
@@ -58,11 +59,11 @@ export const associationApi = {
       "/public/association/gallery"
     ),
   minutes: () =>
-    getJson<Array<{ id: string; title: string; heldOn: string; venue: string; summary: string }>>(
+    getJson<Array<{ id: string; title: string; heldOn: string; venue: string; summary: string; fileUrl?: string }>>(
       "/public/association/minutes"
     ),
   bulletin: () =>
-    getJson<Array<{ id: string; title: string; month: number; year: number; summary: string }>>(
+    getJson<Array<{ id: string; title: string; month: number; year: number; summary: string; fileUrl?: string }>>(
       "/public/association/bulletin"
     ),
   fairs: () =>
@@ -115,7 +116,7 @@ export const associationApi = {
       code: string;
       name: string;
       term: string;
-      people: Array<{ id: string; name: string; title: string; company: string }>;
+      people: Array<{ id: string; name: string; title: string; company: string; photoUrl?: string | null }>;
     }>(`/public/association/officials/${code}`),
   officialGroups: () =>
     getJson<Array<{ code: string; name: string; term: string }>>("/public/association/officials"),

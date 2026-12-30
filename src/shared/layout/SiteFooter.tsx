@@ -7,6 +7,7 @@ import { displayOfficeRegionLabel } from "@/shared/regions";
 export async function SiteFooter() {
   let brand = "Leather Garments Association";
   let shortName = "LGA";
+  let strapline = "Secretariat · Membership · Technical Assistance · Public API";
   let offices: Array<{
     city: string;
     regionLabel: string;
@@ -21,6 +22,7 @@ export async function SiteFooter() {
     const [meta, officeList] = await Promise.all([getPublicMeta(), getPublicOffices()]);
     brand = meta.brand;
     shortName = meta.shortName;
+    strapline = meta.footerStrapline || strapline;
     offices = officeList;
   } catch {
     // Keep defaults if API is briefly unavailable
@@ -36,7 +38,7 @@ export async function SiteFooter() {
             {offices.map((o) => o.city).join(" · ") || "Pakistan"}
           </p>
           <p className="mt-6 text-xs tracking-wide text-brass-soft">
-            Secretariat · Membership · Technical Assistance · Public API
+            {strapline}
           </p>
           <SocialLinks
             className="mt-5"

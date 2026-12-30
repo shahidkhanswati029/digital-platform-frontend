@@ -1,6 +1,7 @@
 "use client";
 
 import { Reveal, Stagger, StaggerItem } from "@/shared/motion/Reveal";
+import { SiteImage } from "@/shared/ui/SiteImage";
 
 type Person = {
   id: string;
@@ -11,6 +12,7 @@ type Person = {
   bio?: string;
   seatNumber?: number;
   category?: string;
+  photoUrl?: string | null;
 };
 
 export function LeadershipGrid({
@@ -29,10 +31,14 @@ export function LeadershipGrid({
       {people.map((person, i) => (
         <StaggerItem key={person.id || String(i)}>
           <article className="group overflow-hidden border border-line bg-paper transition duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(12,11,10,0.08)]">
-            <div className="relative flex h-40 items-center justify-center bg-charcoal">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-leather text-sm text-brass-soft transition duration-500 group-hover:scale-110">
-                {(person.name || "?").slice(0, 1)}
-              </div>
+            <div className="relative flex h-40 items-center justify-center overflow-hidden bg-charcoal">
+              {person.photoUrl ? (
+                <SiteImage src={person.photoUrl} alt={person.name} fill className="object-cover" sizes="240px" />
+              ) : (
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-leather text-sm text-brass-soft transition duration-500 group-hover:scale-110">
+                  {(person.name || "?").slice(0, 1)}
+                </div>
+              )}
             </div>
             <div className="p-5">
               <h3 className="text-base font-semibold text-ink">{person.name}</h3>

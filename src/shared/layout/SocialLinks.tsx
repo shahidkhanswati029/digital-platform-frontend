@@ -1,15 +1,9 @@
-const SOCIAL_LINKS = [
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/PLGMEA",
-  },
-  {
-    name: "Instagram",
-    href: "https://www.instagram.com/plgmea/",
-  },
-] as const;
+"use client";
 
-function SocialIcon({ name }: { name: (typeof SOCIAL_LINKS)[number]["name"] }) {
+import { useEffect, useState } from "react";
+import { api } from "@/shared/api/client";
+
+function SocialIcon({ name }: { name: "Facebook" | "Instagram" }) {
   if (name === "Facebook") {
     return (
       <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true" fill="currentColor">
@@ -33,15 +27,38 @@ type SocialLinksProps = {
   showLabels?: boolean;
 };
 
-/** Official PLGMEA Facebook and Instagram profiles used on plgmea.pk. */
+/** Official Facebook and Instagram profiles. Admin can change the URLs in Site settings. */
 export function SocialLinks({
   className = "",
   linkClassName = "",
   showLabels = false,
 }: SocialLinksProps) {
+  const [facebookUrl, setFacebookUrl] = useState("https://www.facebook.com/PLGMEA");
+  const [instagramUrl, setInstagramUrl] = useState("https://www.instagram.com/plgmea/");
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .meta()
+      .then((meta) => {
+        if (!alive) return;
+        if (meta.facebookUrl) setFacebookUrl(meta.facebookUrl);
+        if (meta.instagramUrl) setInstagramUrl(meta.instagramUrl);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const links = [
+    { name: "Facebook" as const, href: facebookUrl },
+    { name: "Instagram" as const, href: instagramUrl },
+  ];
+
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      {SOCIAL_LINKS.map((item) => (
+      {links.map((item) => (
         <a
           key={item.name}
           href={item.href}

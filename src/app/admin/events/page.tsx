@@ -8,6 +8,8 @@ import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modul
 import { LoadingButton, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
 import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
+import { ResourceDesk } from "@/modules/admin/ResourceDesk";
+import { RESOURCE_CONFIGS } from "@/modules/admin/resources";
 
 type EventRow = {
   id: string;
@@ -338,6 +340,10 @@ export default function AdminEventsPage() {
           {meta ? <Pagination meta={meta} onPageChange={setPage} /> : null}
         </div>
       )}
+
+      <div className="mt-12">
+        <ResourceDesk config={RESOURCE_CONFIGS.events} />
+      </div>
     </div>
   );
 }

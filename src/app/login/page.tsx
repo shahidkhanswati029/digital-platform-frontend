@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import { SiteImage } from "@/shared/ui/SiteImage";
+import { api as publicApi } from "@/shared/api/client";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -20,10 +21,23 @@ export default function LoginPage() {
   const [nextPath, setNextPath] = useState("");
   const [errorOpen, setErrorOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [loginImage, setLoginImage] = useState("/images/hero-leather-atelier.jpg");
+  const [loginAlt, setLoginAlt] = useState("Leather atelier");
+  const [loginTitle, setLoginTitle] = useState("Member access");
+  const [loginSubtitle, setLoginSubtitle] = useState("Portal · Payments · Technical assistance");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setNextPath(params.get("next") || "");
+    publicApi
+      .meta()
+      .then((meta) => {
+        if (meta.loginImageUrl) setLoginImage(meta.loginImageUrl);
+        if (meta.loginImageAlt) setLoginAlt(meta.loginImageAlt);
+        if (meta.loginTitle) setLoginTitle(meta.loginTitle);
+        if (meta.loginSubtitle) setLoginSubtitle(meta.loginSubtitle);
+      })
+      .catch(() => undefined);
   }, []);
 
   async function onSubmit(e: FormEvent) {
@@ -51,9 +65,9 @@ export default function LoginPage() {
     <div className="grid min-h-[100svh] bg-brand-ink lg:grid-cols-2">
       <OverlayLoader open={loading} label="Signing in…" />
       <div className="relative hidden min-h-[40vh] lg:block lg:min-h-full">
-        <Image
-          src="/images/hero-leather-atelier.jpg"
-          alt="Leather atelier"
+        <SiteImage
+          src={loginImage}
+          alt={loginAlt}
           fill
           className="object-cover"
           priority
@@ -67,7 +81,7 @@ export default function LoginPage() {
             transition={{ duration: 0.7 }}
             className="hero-copy font-display text-4xl"
           >
-            Member access
+            {loginTitle}
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -75,7 +89,7 @@ export default function LoginPage() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="mt-3 text-brass-soft"
           >
-            Portal · Payments · Technical assistance
+            {loginSubtitle}
           </motion.p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SiteImage } from "@/shared/ui/SiteImage";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
@@ -56,8 +56,8 @@ export function LandingView({ data }: { data: HomePayload }) {
             animate={reduce ? undefined : { scale: [1.12, 1.04, 1.12], x: ["0%", "-1.4%", "0%"] }}
             transition={reduce ? undefined : { duration: 18, repeat: Infinity, ease: "easeInOut" }}
           >
-            <Image
-              src="/images/hero-leather-atelier.jpg"
+              <SiteImage
+                src={data.meta.heroImageUrl || "/images/hero-leather-atelier.jpg"}
               alt="Premium leather atelier"
               fill
               priority
@@ -86,7 +86,7 @@ export function LandingView({ data }: { data: HomePayload }) {
               transition={{ duration: 0.6, delay: 0.12 }}
               className="section-label hero-copy-accent"
             >
-              Pakistan · North · South & Central
+              {data.meta.homeHeroEyebrow || "Pakistan · North · South & Central"}
             </motion.p>
             <motion.span
               aria-hidden
@@ -120,9 +120,9 @@ export function LandingView({ data }: { data: HomePayload }) {
               transition={{ duration: 0.65, delay: 0.52 }}
               className="mt-8 flex flex-wrap items-center justify-center gap-3"
             >
-              <ButtonLink href="/apply">Apply for Membership</ButtonLink>
+              <ButtonLink href="/apply">{data.meta.homeApplyLabel || "Apply for Membership"}</ButtonLink>
               <ButtonLink href="/login" variant="ghostLight">
-                Member Login
+                {data.meta.homeLoginLabel || "Member Login"}
               </ButtonLink>
             </motion.div>
             <motion.p
@@ -155,7 +155,7 @@ export function LandingView({ data }: { data: HomePayload }) {
       <section className="bg-brand-ink text-brand-paper">
         <div className="container-page grid gap-8 py-12 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end">
           <Reveal>
-            <h2 className="font-display text-3xl md:text-4xl">Two regions. One craft.</h2>
+            <h2 className="font-display text-3xl md:text-4xl">{data.meta.homeRegionsHeading || "Two regions. One craft."}</h2>
           </Reveal>
           {data.regions.map((region, i) => (
             <Reveal key={region.id} delay={0.08 * (i + 1)}>
@@ -174,7 +174,7 @@ export function LandingView({ data }: { data: HomePayload }) {
       {/* Leadership */}
       <section className="container-page py-20 md:py-28">
         <Reveal>
-          <p className="section-label">Leadership</p>
+          <p className="section-label">{data.meta.homeLeadershipLabel || "Leadership"}</p>
           <h2 className="mt-3 font-display text-4xl md:text-5xl">
             Executive body of {data.meta.executiveSeatCount}
           </h2>
@@ -209,9 +209,9 @@ export function LandingView({ data }: { data: HomePayload }) {
               transition={{ duration: 0.8 }}
               className="absolute inset-0"
             >
-              <Image
-                src="/images/section-technical.jpg"
-                alt="Leather craftsmanship and technical assistance"
+              <SiteImage
+                src={data.meta.technicalImageUrl || "/images/section-technical.jpg"}
+                alt={data.meta.technicalImageAlt || "Leather craftsmanship and technical assistance"}
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -219,10 +219,9 @@ export function LandingView({ data }: { data: HomePayload }) {
             </motion.div>
           </Reveal>
           <Reveal delay={0.12}>
-            <p className="section-label">Technical Assistance</p>
-            <h2 className="mt-3 font-display text-4xl md:text-5xl">
-              From development
-              <span className="block">to logistics.</span>
+            <p className="section-label">{data.meta.homeTechnicalLabel || "Technical Assistance"}</p>
+            <h2 className="mt-3 whitespace-pre-line font-display text-4xl md:text-5xl">
+              {data.meta.homeTechnicalHeading || "From development\nto logistics."}
             </h2>
             <div className="mt-6 flex flex-wrap gap-2">
               {data.taStages.map((stage, i) => (
@@ -250,8 +249,8 @@ export function LandingView({ data }: { data: HomePayload }) {
       {/* Services */}
       <section className="container-page py-20 md:py-28">
         <Reveal>
-          <p className="section-label">Services</p>
-          <h2 className="mt-3 font-display text-4xl">Built for member makers</h2>
+          <p className="section-label">{data.meta.homeServicesLabel || "Services"}</p>
+          <h2 className="mt-3 font-display text-4xl">{data.meta.homeServicesHeading || "Built for member makers"}</h2>
         </Reveal>
         <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {data.services.map((service) => (
@@ -273,9 +272,11 @@ export function LandingView({ data }: { data: HomePayload }) {
 
       {/* Upcoming event */}
       <section className="relative min-h-[320px] overflow-hidden bg-brand-ink md:min-h-[380px]">
-        <Image
-          src="/images/section-garments.jpg"
-          alt="Leather garments"
+        <SiteImage
+          src={data.upcomingEvents[0] && (data.upcomingEvents[0] as { imageUrl?: string }).imageUrl
+            ? String((data.upcomingEvents[0] as { imageUrl?: string }).imageUrl)
+            : data.meta.garmentsImageUrl || "/images/section-garments.jpg"}
+          alt={data.meta.garmentsImageAlt || "Leather garments"}
           fill
           className="object-cover opacity-70"
           sizes="100vw"
@@ -312,9 +313,9 @@ export function LandingView({ data }: { data: HomePayload }) {
             <Reveal key={office.id} delay={0.08 * i}>
               <div className="relative min-h-[240px] overflow-hidden border border-line bg-brand-ink text-brand-paper">
                 {i === 1 && (
-                  <Image
-                    src="/images/section-offices.jpg"
-                    alt="Association office"
+                  <SiteImage
+                    src={data.meta.officesImageUrl || "/images/section-offices.jpg"}
+                    alt={data.meta.officesImageAlt || "Association office"}
                     fill
                     className="object-cover opacity-50"
                     sizes="(max-width: 1024px) 100vw, 50vw"

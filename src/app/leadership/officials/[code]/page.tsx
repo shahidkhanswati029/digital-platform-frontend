@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/shared/layout/PageHero";
 import { PageLoader } from "@/shared/feedback";
 import { getPublicOfficials } from "@/shared/api/public-data";
+import { SiteImage } from "@/shared/ui/SiteImage";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -17,6 +18,11 @@ async function OfficialsBody({ params }: Props) {
         {group.people.length ? (
           group.people.map((person) => (
             <article key={person.id} className="border border-line bg-paper p-6">
+              {person.photoUrl ? (
+                <div className="relative mb-4 h-40 overflow-hidden bg-charcoal">
+                  <SiteImage src={person.photoUrl} alt={person.name} fill className="object-cover" sizes="320px" />
+                </div>
+              ) : null}
               <p className="text-xs tracking-wide text-brass">{person.title}</p>
               <h2 className="mt-2 font-display text-3xl text-ink">{person.name}</h2>
               {person.company ? <p className="mt-2 text-sm text-muted">{person.company}</p> : null}

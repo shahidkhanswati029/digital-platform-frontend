@@ -111,7 +111,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const groups = [
     { key: "core", label: "Operations" },
-    { key: "content", label: "Directory" },
+    { key: "people", label: "People" },
+    { key: "content", label: "Content" },
+    { key: "presence", label: "Presence" },
     { key: "system", label: "System" },
   ] as const;
 

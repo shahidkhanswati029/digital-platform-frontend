@@ -26,13 +26,69 @@ async function getPaginated<T>(
   return { data: json.data, meta: json.meta };
 }
 
-export type HomePayload = {
-  meta: {
-    brand: string;
-    shortName: string;
-    tagline: string;
-    executiveSeatCount: number;
+export type SiteChromePage = {
+  title: string;
+  subtitle: string;
+  eyebrow: string;
+};
+
+export type SiteHubCard = {
+  href: string;
+  title: string;
+  text: string;
+};
+
+export type SiteMeta = {
+  brand: string;
+  shortName: string;
+  tagline: string;
+  executiveSeatCount: number;
+  logoUrl?: string;
+  logoAlt?: string;
+  faviconUrl?: string;
+  shareImageUrl?: string;
+  heroImageUrl?: string;
+  heroImageAlt?: string;
+  loginImageUrl?: string;
+  loginImageAlt?: string;
+  technicalImageUrl?: string;
+  technicalImageAlt?: string;
+  garmentsImageUrl?: string;
+  garmentsImageAlt?: string;
+  officesImageUrl?: string;
+  officesImageAlt?: string;
+  leadershipImageUrl?: string;
+  leadershipImageAlt?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  footerStrapline?: string;
+  homeHeroEyebrow?: string;
+  homeApplyLabel?: string;
+  homeLoginLabel?: string;
+  homeRegionsHeading?: string;
+  homeLeadershipLabel?: string;
+  homeTechnicalLabel?: string;
+  homeTechnicalHeading?: string;
+  homeServicesLabel?: string;
+  homeServicesHeading?: string;
+  loginTitle?: string;
+  loginSubtitle?: string;
+  defaultEyebrow?: string;
+  announcement?: string;
+  announcementEnabled?: boolean;
+  chrome?: {
+    pages?: Record<string, SiteChromePage>;
+    hubs?: {
+      membership?: SiteHubCard[];
+      leadership?: SiteHubCard[];
+      rd?: SiteHubCard[];
+    };
+    nav?: Record<string, string>;
   };
+};
+
+export type HomePayload = {
+  meta: SiteMeta;
   regions: Array<{ id: string; code: string; name: string; description: string }>;
   offices: Array<{
     id: string;
@@ -43,6 +99,9 @@ export type HomePayload = {
     phone: string;
     email: string;
     mapUrl?: string;
+    contactPerson?: string;
+    fax?: string;
+    imageUrl?: string;
   }>;
   leadership: {
     officeBearers: Array<{

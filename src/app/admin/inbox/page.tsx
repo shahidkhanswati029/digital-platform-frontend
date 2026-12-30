@@ -97,6 +97,27 @@ export default function AdminInboxPage() {
                       {String(row.companyName || row.subject || row.fairName || row.product || "")}
                     </p>
                     <p className="mt-1 text-muted">{String(row.message || "")}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="text-xs tracking-wide text-brass">{String(row.status || "NEW")}</span>
+                      {(["REVIEWED", "CLOSED"] as const).map((status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          className="border border-line px-2 py-1 text-xs hover:border-brass"
+                          onClick={async () => {
+                            try {
+                              await adminApi.updateInbox(block.key, String(row.id), { status });
+                              toast.success("Inbox updated", status);
+                              load();
+                            } catch (err) {
+                              toast.error(userFacingError(err, "Could not update message"));
+                            }
+                          }}
+                        >
+                          Mark {status.toLowerCase()}
+                        </button>
+                      ))}
+                    </div>
                   </li>
                 ))}
               </ul>

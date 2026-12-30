@@ -1,28 +1,18 @@
 import Link from "next/link";
 import { PageHero } from "@/shared/layout/PageHero";
 import { Stagger, StaggerItem } from "@/shared/motion/Reveal";
-
-const items = [
-  { href: "/membership/new", title: "New Membership", text: "Eligibility, documents and how to apply." },
-  { href: "/membership/classes", title: "Membership Classes", text: "Corporate Class and Associate Class." },
-  { href: "/membership/corporate", title: "Corporate Class", text: "Turnover criteria and published fees." },
-  { href: "/membership/associate", title: "Associate Class", text: "Fees and eligibility for associate members." },
-  { href: "/membership/fees", title: "Membership Fee", text: "Admission, annual and renewal rates." },
-  { href: "/membership/renewal", title: "Renewal", text: "Annual fee procedure for both classes." },
-  { href: "/directory", title: "Member Directory", text: "Northern and Southern zone member lists." },
-  { href: "/apply", title: "Apply online", text: "Existing digital application — unchanged." },
-];
+import { getPublicMeta } from "@/shared/api/public-data";
+import { hubCards, pageChrome } from "@/shared/site/chrome";
 
 export const metadata = { title: "Memberships" };
 
-export default function MembershipHubPage() {
+export default async function MembershipHubPage() {
+  const meta = await getPublicMeta();
+  const chrome = pageChrome(meta, "membership");
+  const items = hubCards(meta, "membership");
   return (
     <>
-      <PageHero
-        title="Memberships"
-        subtitle="New membership, classes, fees, renewal and the public members directory."
-        eyebrow="Members"
-      />
+      <PageHero title={chrome.title} subtitle={chrome.subtitle} eyebrow={chrome.eyebrow} />
       <section className="container-page py-16 md:py-24">
         <Stagger className="grid gap-4 md:grid-cols-2">
           {items.map((item) => (

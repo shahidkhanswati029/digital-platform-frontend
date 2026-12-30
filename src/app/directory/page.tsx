@@ -3,7 +3,8 @@ import Link from "next/link";
 import { PageHero } from "@/shared/layout/PageHero";
 import { PaginationLinks } from "@/shared/ui/PaginationLinks";
 import { PageLoader } from "@/shared/feedback";
-import { getPublicDirectory } from "@/shared/api/public-data";
+import { getPublicDirectory, getPublicMeta } from "@/shared/api/public-data";
+import { pageChrome } from "@/shared/site/chrome";
 
 export const metadata = { title: "Member Directory" };
 
@@ -22,6 +23,7 @@ async function DirectoryBody({ searchParams }: Props) {
   });
   const rows = result.data;
   const meta = result.meta;
+  const chrome = pageChrome(await getPublicMeta(), "directory");
 
   function hrefFor(next: number) {
     const q = new URLSearchParams();
@@ -33,11 +35,7 @@ async function DirectoryBody({ searchParams }: Props) {
 
   return (
     <>
-      <PageHero
-        title="Member directory"
-        subtitle="Search Northern and Southern zone members by company, contact or membership ID."
-        eyebrow="Directory"
-      />
+      <PageHero title={chrome.title} subtitle={chrome.subtitle} eyebrow={chrome.eyebrow} />
       <section className="container-page py-16 md:py-24">
         <form className="mb-8 grid gap-3 md:grid-cols-[1fr_180px_auto]" action="/directory">
           <input

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { PageHero } from "@/shared/layout/PageHero";
 import { PageLoader } from "@/shared/feedback";
-import { getPublicServices } from "@/shared/api/public-data";
+import { getPublicMeta, getPublicServices } from "@/shared/api/public-data";
+import { pageChrome } from "@/shared/site/chrome";
 import { ServicesCatalog } from "./ServicesCatalog";
 
 export const metadata = { title: "Services" };
@@ -15,14 +16,11 @@ async function ServicesBody({ searchParams }: Props) {
   return <ServicesCatalog key={page} page={page} initial={initial} />;
 }
 
-export default function ServicesPage(props: Props) {
+export default async function ServicesPage(props: Props) {
+  const chrome = pageChrome(await getPublicMeta(), "services");
   return (
     <>
-      <PageHero
-        title="Services"
-        subtitle="Public overview — members see deeper detail inside the portal."
-        eyebrow="What we offer"
-      />
+      <PageHero title={chrome.title} subtitle={chrome.subtitle} eyebrow={chrome.eyebrow} />
       <section className="container-page py-16 md:py-24">
         <Suspense fallback={<PageLoader label="Loading services" />}>
           <ServicesBody {...props} />

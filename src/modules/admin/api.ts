@@ -213,34 +213,13 @@ export const adminApi = {
       }>(withQuery("/admin/presence", { q: params.q, region: params.region }))
     ).data,
 
-  getSiteSettings: async () =>
-    (
-      await adminFetch<{
-        id: string;
-        brand: string;
-        shortName: string;
-        tagline: string;
-        executiveSeatCount: number;
-      }>("/admin/settings/site")
-    ).data,
+  getSiteSettings: async () => (await adminFetch<Record<string, unknown>>("/admin/settings/site")).data,
 
-  updateSiteSettings: async (body: {
-    brand?: string;
-    shortName?: string;
-    tagline?: string;
-    executiveSeatCount?: number;
-  }) =>
-    (
-      await adminFetch<{
-        brand: string;
-        shortName: string;
-        tagline: string;
-        executiveSeatCount: number;
-      }>("/admin/settings/site", {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      })
-    ).data,
+  updateSiteSettings: async (body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>("/admin/settings/site", {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })).data,
 
   inbox: async (params: { q?: string; type?: string } = {}) =>
     (
@@ -250,6 +229,95 @@ export const adminApi = {
         contacts: Array<Record<string, unknown>>;
       }>(withQuery("/admin/association/inbox", { q: params.q, type: params.type }))
     ).data,
+
+  users: (params: { page?: number; limit?: number; q?: string; role?: string; status?: string } = {}) =>
+    adminFetch<Array<Record<string, unknown>>>(
+      withQuery("/admin/users", {
+        page: params.page,
+        limit: params.limit ?? 12,
+        q: params.q,
+        role: params.role,
+        status: params.status,
+      })
+    ),
+
+  createUser: async (body: Record<string, unknown>) =>
+    (await adminFetch<{ user: Record<string, unknown>; invite: { sent?: boolean; message?: string } | null }>("/admin/users", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })).data,
+
+  updateUser: async (id: string, body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>(`/admin/users/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })).data,
+
+  inviteUser: async (id: string) =>
+    (await adminFetch<{ sent?: boolean; message?: string }>(`/admin/users/${id}/invite`, {
+      method: "POST",
+      body: "{}",
+    })).data,
+
+  media: async (params: { q?: string; kind?: string } = {}) =>
+    (await adminFetch<Array<Record<string, unknown>>>(withQuery("/admin/media", params))).data,
+
+  uploadMedia: async (body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>("/admin/media", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })).data,
+
+  updateMedia: async (id: string, body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>(`/admin/media/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })).data,
+
+  deleteMedia: async (id: string) =>
+    (await adminFetch<{ id: string }>(`/admin/media/${id}`, { method: "DELETE" })).data,
+
+  content: (resource: string, params: Record<string, string | number | undefined> = {}) =>
+    adminFetch<Array<Record<string, unknown>>>(
+      withQuery(`/admin/content/${resource}`, {
+        page: params.page,
+        limit: params.limit ?? 20,
+        q: params.q,
+        published: params.published,
+        zone: params.zone,
+        kind: params.kind,
+      })
+    ),
+
+  createContent: async (resource: string, body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>(`/admin/content/${resource}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    })).data,
+
+  updateContent: async (resource: string, id: string, body: Record<string, unknown>) =>
+    (await adminFetch<Record<string, unknown>>(`/admin/content/${resource}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })).data,
+
+  deleteContent: async (resource: string, id: string) =>
+    (await adminFetch<{ id: string }>(`/admin/content/${resource}/${id}`, { method: "DELETE" })).data,
+
+  updateInbox: async (kind: string, id: string, body: { status: string }) =>
+    (await adminFetch<Record<string, unknown>>(`/admin/association/inbox/${kind}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    })).data,
+
+  audit: (params: { page?: number; limit?: number; q?: string } = {}) =>
+    adminFetch<Array<Record<string, unknown>>>(
+      withQuery("/admin/audit", {
+        page: params.page,
+        limit: params.limit ?? 20,
+        q: params.q,
+      })
+    ),
 
   analytics: async (params: { region?: string; status?: string; eventStatus?: string } = {}) =>
     (

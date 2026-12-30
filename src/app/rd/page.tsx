@@ -1,21 +1,18 @@
 import Link from "next/link";
 import { PageHero } from "@/shared/layout/PageHero";
 import { Stagger, StaggerItem } from "@/shared/motion/Reveal";
-
-const items = [
-  { href: "/rd/fairs", title: "Trade Fair and Exhibitions", text: "International and local fairs with member pavilions." },
-  { href: "/rd/seminars", title: "Work Seminars", text: "Member meetings and works seminars." },
-  { href: "/rd/exports", title: "Export Statistics", text: "PBS leather commodities, July–May provisional figures." },
-  { href: "/rd/embassies", title: "Foreign Embassies in Pakistan", text: "Missions commonly engaged by exporters." },
-  { href: "/rd/counselors", title: "Pakistan Commercial Counsellors Abroad", text: "Trade posts supporting member exporters." },
-];
+import { getPublicMeta } from "@/shared/api/public-data";
+import { hubCards, pageChrome } from "@/shared/site/chrome";
 
 export const metadata = { title: "R&D Cell" };
 
-export default function RdHubPage() {
+export default async function RdHubPage() {
+  const meta = await getPublicMeta();
+  const chrome = pageChrome(meta, "rd");
+  const items = hubCards(meta, "rd");
   return (
     <>
-      <PageHero title="R&D Cell" subtitle="Fairs, seminars, export statistics and trade contacts." eyebrow="Research" />
+      <PageHero title={chrome.title} subtitle={chrome.subtitle} eyebrow={chrome.eyebrow} />
       <section className="container-page py-16 md:py-24">
         <Stagger className="grid gap-4 md:grid-cols-2">
           {items.map((item) => (
