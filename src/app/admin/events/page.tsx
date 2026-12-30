@@ -6,6 +6,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState, StatusPill } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { LoadingButton, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type EventRow = {
@@ -84,7 +85,7 @@ export default function AdminEventsPage() {
       setEvents(result.data as EventRow[]);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load events");
+      toast.error(userFacingError(err, "Failed to load events"));
     } finally {
       setLoading(false);
     }
@@ -120,6 +121,9 @@ export default function AdminEventsPage() {
           `Notified ${n.members} members · email ${n.email} · push ${n.push}`,
           "Event published"
         );
+        if (form.notifyEmail && n.members > 0 && n.email === 0) {
+          toast.error("The event was saved, but member emails could not be sent.", "Email not sent");
+        }
       } else {
         toast.success("Event saved without member fan-out", "Event created");
       }
@@ -128,7 +132,7 @@ export default function AdminEventsPage() {
       setPage(1);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not create event");
+      toast.error(userFacingError(err, "Could not create event"));
     } finally {
       setSaving(false);
     }

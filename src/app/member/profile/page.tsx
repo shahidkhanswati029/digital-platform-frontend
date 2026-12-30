@@ -6,6 +6,7 @@ import { memberApi } from "@/modules/member/api";
 import { PasswordField } from "@/modules/auth/PasswordField";
 import { AdminPageIntro, EmptyState } from "@/modules/admin/ui";
 import { LoadingButton, Modal, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 export default function MemberProfilePage() {
   const toast = useToast();
@@ -30,7 +31,7 @@ export default function MemberProfilePage() {
         setEmail(profile.email);
         setRole(profile.role);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load profile");
+        toast.error(userFacingError(err, "Failed to load profile"));
       } finally {
         if (alive) setLoading(false);
       }
@@ -48,7 +49,7 @@ export default function MemberProfilePage() {
       setFullName(updated.fullName);
       toast.success("Profile updated", "Saved");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
+      toast.error(userFacingError(err, "Save failed"));
     } finally {
       setSaving(false);
     }
@@ -68,7 +69,7 @@ export default function MemberProfilePage() {
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Password update failed");
+      toast.error(userFacingError(err, "Password update failed"));
     } finally {
       setPasswordBusy(false);
     }

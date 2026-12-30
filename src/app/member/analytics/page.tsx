@@ -12,6 +12,7 @@ import {
   CHART_COLORS,
 } from "@/shared/charts";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 type Analytics = Awaited<ReturnType<typeof memberApi.analytics>>;
 
@@ -27,7 +28,7 @@ export default function MemberAnalyticsPage() {
         const analytics = await memberApi.analytics();
         if (alive) setData(analytics);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load insights");
+        toast.error(userFacingError(err, "Failed to load insights"));
       } finally {
         if (alive) setLoading(false);
       }

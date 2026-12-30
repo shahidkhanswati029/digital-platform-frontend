@@ -6,6 +6,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState, StatusPill } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type ServiceRow = {
@@ -41,7 +42,7 @@ export default function AdminServicesPage() {
       setServices(result.data as ServiceRow[]);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load services");
+      toast.error(userFacingError(err, "Failed to load services"));
     } finally {
       setLoading(false);
     }

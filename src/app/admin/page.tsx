@@ -8,6 +8,7 @@ import { AdminPageIntro, EmptyState, Panel, StatCard, StatusPill } from "@/modul
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { AreaChartCard, ChartCard, DonutChart } from "@/shared/charts";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 function formatWhen(iso: string) {
   return new Intl.DateTimeFormat("en-PK", {
@@ -46,7 +47,7 @@ export default function AdminOverviewPage() {
         setData(overview);
         setCharts(analytics);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not load overview");
+        toast.error(userFacingError(err, "Could not load overview"));
       } finally {
         if (alive) setLoading(false);
       }

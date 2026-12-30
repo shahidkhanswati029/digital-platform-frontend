@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { memberApi } from "@/modules/member/api";
 import { enableWebPush } from "@/shared/firebase/messaging";
 import { LoadingButton, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type NotificationRow = {
@@ -45,7 +46,7 @@ export default function MemberNotificationsPage() {
       setRows(result.data);
       setMeta(result.meta as PaginationMeta & { unread?: number });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load notifications");
+      toast.error(userFacingError(err, "Failed to load notifications"));
     } finally {
       setLoading(false);
     }
@@ -63,7 +64,7 @@ export default function MemberNotificationsPage() {
         prev.map((row) => (row.id === id ? { ...row, readAt: new Date().toISOString() } : row))
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not mark as read");
+      toast.error(userFacingError(err, "Could not mark as read"));
     } finally {
       setBusy(false);
     }
@@ -76,7 +77,7 @@ export default function MemberNotificationsPage() {
       toast.success("All notifications marked read");
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update notifications");
+      toast.error(userFacingError(err, "Could not update notifications"));
     } finally {
       setBusy(false);
     }
@@ -106,7 +107,7 @@ export default function MemberNotificationsPage() {
         toast.success("This browser will receive Firebase push alerts", "Push enabled");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not enable push");
+      toast.error(userFacingError(err, "Could not enable push"));
     } finally {
       setPushBusy(false);
     }

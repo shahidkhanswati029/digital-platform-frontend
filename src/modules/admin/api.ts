@@ -122,7 +122,12 @@ export const adminApi = {
     (
       await adminFetch<{
         application: MembershipApplication;
-        invite: { email: string; message: string; setPasswordUrl?: string } | null;
+        invite: {
+          email: string;
+          message: string;
+          sent?: boolean;
+          setPasswordUrl?: string;
+        } | null;
       }>(`/admin/membership/applications/${id}`, {
         method: "PATCH",
         body: JSON.stringify(body),
@@ -131,7 +136,7 @@ export const adminApi = {
 
   resendInvite: async (id: string) =>
     (
-      await adminFetch<{ email: string; message: string; setPasswordUrl?: string }>(
+      await adminFetch<{ email: string; message: string; sent?: boolean; setPasswordUrl?: string }>(
         `/admin/membership/applications/${id}/invite`,
         { method: "POST", body: "{}" }
       )

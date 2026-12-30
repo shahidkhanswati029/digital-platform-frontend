@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState } from "@/modules/admin/ui";
 import { LoadingButton, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 type Settings = {
   brand: string;
@@ -33,7 +34,7 @@ export default function AdminSiteSettingsPage() {
           });
         }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load settings");
+        toast.error(userFacingError(err, "Failed to load settings"));
       } finally {
         if (alive) setLoading(false);
       }
@@ -57,7 +58,7 @@ export default function AdminSiteSettingsPage() {
       });
       toast.success("Public site meta updated", "Settings saved");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
+      toast.error(userFacingError(err, "Save failed"));
     } finally {
       setSaving(false);
     }

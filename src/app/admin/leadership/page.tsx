@@ -6,6 +6,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState, Panel, StatusPill } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type Seat = {
@@ -49,7 +50,7 @@ export default function AdminLeadershipPage() {
       setSecretariat(result.data.secretariat as Staff[]);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load leadership");
+      toast.error(userFacingError(err, "Failed to load leadership"));
     } finally {
       setLoading(false);
     }

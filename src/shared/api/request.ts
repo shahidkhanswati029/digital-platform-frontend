@@ -75,11 +75,11 @@ export async function readApiJson<T>(res: Response): Promise<T> {
     const apiMessage = json?.error?.message;
     const unavailable = unavailableForStatus(res.status) || !json;
     throw new ApiRequestError(
-      apiMessage && !unavailableForStatus(res.status)
+      apiMessage
         ? apiMessage
         : unavailable
           ? SERVER_UNAVAILABLE_MESSAGE
-          : apiMessage || `Request failed (${res.status})`,
+          : `Request failed (${res.status})`,
       {
         status: res.status,
         code: json?.error?.code,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { askLga, type RagAnswer } from "./api";
+import { userFacingError } from "@/shared/api/request";
 
 /**
  * Public Ask LGA box.
@@ -28,7 +29,7 @@ export function AskLga() {
       setResult(data);
     } catch (err) {
       setResult(null);
-      setError(err instanceof Error ? err.message : "Could not get an answer");
+      setError(userFacingError(err, "Could not get an answer"));
     } finally {
       setLoading(false);
     }

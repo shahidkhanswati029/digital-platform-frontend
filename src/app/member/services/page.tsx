@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { memberApi } from "@/modules/member/api";
 import { AdminPageIntro, EmptyState } from "@/modules/admin/ui";
 import { Modal, PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type ServiceRow = {
@@ -30,7 +31,7 @@ export default function MemberServicesPage() {
       setServices(result.data);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load services");
+      toast.error(userFacingError(err, "Failed to load services"));
     } finally {
       setLoading(false);
     }

@@ -87,7 +87,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       toast.success("Signed out of admin", "Session closed");
       router.replace("/login");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Logout failed");
+      toast.error(userFacingError(err, "Logout failed"));
     } finally {
       setLoggingOut(false);
     }

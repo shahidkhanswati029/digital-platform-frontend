@@ -11,6 +11,7 @@ import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modul
 import { LoadingButton, Modal, OverlayLoader, PageLoader, useToast } from "@/shared/feedback";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 import { applicationRegionLabel } from "@/shared/regions";
+import { userFacingError } from "@/shared/api/request";
 
 const FILTERS = [
   { value: "", label: "All" },
@@ -34,6 +35,18 @@ export default function AdminApplicationsPage() {
   const [nextStatus, setNextStatus] = useState<MembershipApplication["status"] | "">("");
   const [notes, setNotes] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
+  const [errorOpen, setErrorOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const showError = useCallback(
+    (err: unknown, fallback: string) => {
+      const message = userFacingError(err, fallback);
+      setErrorMessage(message);
+      setErrorOpen(true);
+      toast.error(message, fallback);
+    },
+    [toast]
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,11 +61,11 @@ export default function AdminApplicationsPage() {
       setRows(result.data);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load applications");
+      showError(err, "Failed to load applications");
     } finally {
       setLoading(false);
     }
-  }, [filter, region, q, page, toast]);
+  }, [filter, region, q, page, showError]);
 
   useEffect(() => {
     load();
@@ -75,13 +88,17 @@ export default function AdminApplicationsPage() {
       });
       toast.success(`${selected.companyName} marked ${nextStatus.replaceAll("_", " ")}`);
       if (result.invite) {
-        toast.success(result.invite.message, "Member invite sent");
+        if (result.invite.sent === false) {
+          showError(new Error(result.invite.message), "Invite email not sent");
+        } else {
+          toast.success(result.invite.message, "Member invite sent");
+        }
         if (result.invite.setPasswordUrl) setInviteUrl(result.invite.setPasswordUrl);
       }
       if (!result.invite?.setPasswordUrl) setSelected(null);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Update failed");
+      showError(err, "Update failed");
     } finally {
       setBusy(false);
     }
@@ -91,13 +108,17 @@ export default function AdminApplicationsPage() {
     setBusy(true);
     try {
       const invite = await adminApi.resendInvite(app.id);
-      toast.success(invite.message, "Invite sent");
+      if (invite.sent === false) {
+        showError(new Error(invite.message), "Invite email not sent");
+      } else {
+        toast.success(invite.message, "Invite sent");
+      }
       if (invite.setPasswordUrl) {
         setSelected(app);
         setInviteUrl(invite.setPasswordUrl);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Invite failed");
+      showError(err, "Invite failed");
     } finally {
       setBusy(false);
     }
@@ -238,7 +259,7 @@ export default function AdminApplicationsPage() {
         title={inviteUrl ? "Set-password link" : "Review application"}
         description={
           inviteUrl
-            ? "Dev link (also emailed). Share with the member if needed."
+            ? "This development link was also emailed. Share it with the member if needed."
             : selected
               ? `${selected.companyName} — ${selected.fullName}`
               : undefined
@@ -292,6 +313,17 @@ export default function AdminApplicationsPage() {
           </>
         )}
       </Modal>
+
+      <Modal
+        open={errorOpen}
+        title="Could not complete that action"
+        description={errorMessage}
+        confirmLabel="Close"
+        showCancel={false}
+        tone="danger"
+        onConfirm={() => setErrorOpen(false)}
+        onClose={() => setErrorOpen(false)}
+      />
     </div>
   );
 }

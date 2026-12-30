@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { memberApi } from "@/modules/member/api";
 import { AdminPageIntro, EmptyState, StatusPill } from "@/modules/admin/ui";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { applicationRegionLabel } from "@/shared/regions";
 
 type AppRow = {
@@ -45,7 +46,7 @@ export default function MemberApplicationPage() {
         setLatest((data.latest as AppRow) || null);
         setHistory((data.history as AppRow[]) || []);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load application");
+        toast.error(userFacingError(err, "Failed to load application"));
       } finally {
         if (alive) setLoading(false);
       }

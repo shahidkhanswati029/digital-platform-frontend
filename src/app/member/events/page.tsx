@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { memberApi } from "@/modules/member/api";
 import { AdminPageIntro, EmptyState, StatusPill } from "@/modules/admin/ui";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { Pagination, type PaginationMeta } from "@/shared/ui/Pagination";
 
 type EventRow = {
@@ -42,7 +43,7 @@ export default function MemberEventsPage() {
       setEvents(result.data);
       setMeta(result.meta);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load events");
+      toast.error(userFacingError(err, "Failed to load events"));
     } finally {
       setLoading(false);
     }

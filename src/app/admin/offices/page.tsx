@@ -6,6 +6,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState, Panel } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { displayOfficeRegionLabel, displayRegionDescription, displayRegionName } from "@/shared/regions";
 
 type Office = {
@@ -42,7 +43,7 @@ export default function AdminOfficesPage() {
       setOffices(data.offices as Office[]);
       setRegions(data.regions as Region[]);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load offices");
+      toast.error(userFacingError(err, "Failed to load offices"));
     } finally {
       setLoading(false);
     }

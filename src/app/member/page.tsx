@@ -7,6 +7,7 @@ import { memberApi, type MemberOverview } from "@/modules/member/api";
 import { AdminPageIntro, EmptyState, Panel, StatCard, StatusPill } from "@/modules/admin/ui";
 import { ChartCard, DonutChart, ProgressBars } from "@/shared/charts";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 import { applicationRegionLabel } from "@/shared/regions";
 
 function formatWhen(iso: string) {
@@ -40,7 +41,7 @@ export default function MemberOverviewPage() {
         setData(overview);
         setCharts(analytics);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not load portal");
+        toast.error(userFacingError(err, "Could not load portal"));
       } finally {
         if (alive) setLoading(false);
       }

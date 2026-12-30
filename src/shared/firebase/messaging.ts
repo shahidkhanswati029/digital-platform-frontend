@@ -2,6 +2,7 @@
 
 import { getMessaging, getToken, isSupported } from "firebase/messaging";
 import { getFirebaseApp, getFirebaseWebConfig } from "./app";
+import { userFacingError } from "@/shared/api/request";
 
 export type PushEnableResult = {
   status: "ok" | "unsupported" | "unconfigured" | "denied" | "error";
@@ -70,7 +71,7 @@ export async function enableWebPush(): Promise<PushEnableResult> {
   } catch (err) {
     return {
       status: "error",
-      message: err instanceof Error ? err.message : "Push registration failed",
+      message: userFacingError(err, "Push registration failed"),
     };
   }
 }

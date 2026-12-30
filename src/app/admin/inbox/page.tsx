@@ -5,6 +5,7 @@ import { adminApi } from "@/modules/admin/api";
 import { AdminPageIntro, EmptyState } from "@/modules/admin/ui";
 import { AdminFilterField, AdminFilters, adminFilterControlClass } from "@/modules/admin/AdminFilters";
 import { PageLoader, useToast } from "@/shared/feedback";
+import { userFacingError } from "@/shared/api/request";
 
 type Inbox = {
   inquiries: Array<Record<string, unknown>>;
@@ -28,7 +29,7 @@ export default function AdminInboxPage() {
       });
       setData(inbox);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to load inbox");
+      toast.error(userFacingError(err, "Failed to load inbox"));
     } finally {
       setLoading(false);
     }
