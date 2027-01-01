@@ -35,12 +35,15 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
   const [meta, setMeta] = useState<PaginationMeta | undefined>();
   const [page, setPage] = useState(1);
   const [q, setQ] = useState("");
+  const [published, setPublished] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<Row | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState<Record<string, unknown>>({});
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
+
+  const canPublish = config.fields.some((field) => field.name === "published");
 
   const blank = useMemo(() => {
     const next: Record<string, unknown> = {};
@@ -57,6 +60,7 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
         page,
         limit: 20,
         q: q.trim() || undefined,
+        published: published || undefined,
       });
       setRows(result.data as Row[]);
       setMeta(result.meta);
@@ -65,7 +69,7 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
     } finally {
       setLoading(false);
     }
-  }, [config.resource, page, q, toast]);
+  }, [config.resource, page, q, published, toast]);
 
   useEffect(() => {
     load();
@@ -101,6 +105,20 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
       await load();
     } catch (err) {
       toast.error(userFacingError(err, "Save failed"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function onTogglePublished(row: Row) {
+    setSaving(true);
+    try {
+      const next = !Boolean(row.published);
+      await adminApi.updateContent(config.resource, row.id, { published: next });
+      toast.success(next ? "Record published" : "Record unpublished", config.title);
+      await load();
+    } catch (err) {
+      toast.error(userFacingError(err, "Publish update failed"));
     } finally {
       setSaving(false);
     }
@@ -149,11 +167,27 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
             className={adminFilterControlClass}
           />
         </AdminFilterField>
+        {canPublish ? (
+          <AdminFilterField label="Visibility">
+            <select
+              value={published}
+              onChange={(e) => {
+                setPublished(e.target.value);
+                setPage(1);
+              }}
+              className={adminFilterControlClass}
+            >
+              <option value="">All records</option>
+              <option value="true">Published</option>
+              <option value="false">Unpublished</option>
+            </select>
+          </AdminFilterField>
+        ) : null}
       </AdminFilters>
 
       {loading ? <PageLoader label={`Loading ${config.title.toLowerCase()}`} /> : null}
       {!loading && rows.length === 0 ? (
-        <EmptyState message={q ? "No records match this search." : "No records yet."} />
+        <EmptyState message={q || published ? "No records match this search." : "No records yet."} />
       ) : null}
 
       {!loading && rows.length > 0 ? (
@@ -174,7 +208,9 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
                 <tr key={row.id} className="border-t border-line">
                   {config.columns.map((column) => (
                     <td key={column.key} className="px-4 py-3">
-                      {column.key === "published" || column.key === "status" ? (
+                      {column.key === "published" ? (
+                        <StatusPill status={row.published ? "Published" : "Unpublished"} />
+                      ) : column.key === "status" ? (
                         <StatusPill status={displayValue(row[column.key])} />
                       ) : (
                         displayValue(row[column.key])
@@ -182,10 +218,15 @@ export function ResourceDesk({ config }: { config: ResourceConfig }) {
                     </td>
                   ))}
                   <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-3">
                       <button type="button" className="text-brass hover:underline" onClick={() => openEdit(row)}>
                         Edit
                       </button>
+                      {canPublish ? (
+                        <button type="button" className="text-brass hover:underline" onClick={() => onTogglePublished(row)}>
+                          {row.published ? "Unpublish" : "Publish"}
+                        </button>
+                      ) : null}
                       <button type="button" className="text-red-800 hover:underline" onClick={() => setConfirmDelete(row)}>
                         Delete
                       </button>

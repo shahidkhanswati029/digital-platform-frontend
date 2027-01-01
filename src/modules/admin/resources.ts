@@ -26,7 +26,7 @@ export const RESOURCE_CONFIGS: Record<string, ResourceConfig> = {
     resource: "pages",
     eyebrow: "Content",
     title: "Pages",
-    subtitle: "Edit association, membership, and service articles shown on the public site.",
+    subtitle: "Create, edit, publish, unpublish, and delete association, membership, and service articles shown on the public site.",
     searchPlaceholder: "Title, slug, section",
     columns: [
       { key: "title", label: "Title" },
@@ -160,6 +160,7 @@ export const RESOURCE_CONFIGS: Record<string, ResourceConfig> = {
       { key: "name", label: "Name" },
       { key: "city", label: "City" },
       { key: "country", label: "Country" },
+      { key: "published", label: "Published" },
     ],
     fields: [
       { name: "name", label: "Name", required: true },
@@ -181,6 +182,7 @@ export const RESOURCE_CONFIGS: Record<string, ResourceConfig> = {
     columns: [
       { key: "title", label: "Title" },
       { key: "location", label: "Location" },
+      { key: "published", label: "Published" },
     ],
     fields: [
       { name: "title", label: "Title", required: true },
@@ -250,18 +252,20 @@ export const RESOURCE_CONFIGS: Record<string, ResourceConfig> = {
     resource: "links",
     eyebrow: "Content",
     title: "Important links",
-    subtitle: "Government, trade, and travel resources shown on the public site.",
+    subtitle: "Create, edit, publish, hide, and delete government, trade, and travel resources shown on the public site.",
     searchPlaceholder: "Title, URL, category",
     columns: [
       { key: "title", label: "Title" },
       { key: "category", label: "Category" },
       { key: "url", label: "URL" },
+      { key: "published", label: "Published" },
     ],
     fields: [
       { name: "title", label: "Title", required: true },
       { name: "url", label: "URL", required: true },
       { name: "category", label: "Category" },
       sortOrder,
+      published,
     ],
   },
   currency: {

@@ -259,6 +259,9 @@ export const adminApi = {
       body: "{}",
     })).data,
 
+  deleteUser: async (id: string) =>
+    (await adminFetch<{ id: string }>(`/admin/users/${id}`, { method: "DELETE" })).data,
+
   media: async (params: { q?: string; kind?: string } = {}) =>
     (await adminFetch<Array<Record<string, unknown>>>(withQuery("/admin/media", params))).data,
 

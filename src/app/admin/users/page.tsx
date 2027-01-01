@@ -22,6 +22,7 @@ const emptyForm = {
   email: "",
   role: "MEMBER",
   status: "ACTIVE",
+  password: "",
   sendInvite: true,
 };
 
@@ -37,6 +38,7 @@ export default function AdminUsersPage() {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<UserRow | null>(null);
   const [creating, setCreating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<UserRow | null>(null);
   const [form, setForm] = useState(emptyForm);
 
   const load = useCallback(async () => {
@@ -66,16 +68,25 @@ export default function AdminUsersPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const password = form.password.trim();
       if (editing) {
         await adminApi.updateUser(editing.id, {
           fullName: form.fullName,
           email: form.email,
           role: form.role,
           status: form.status,
+          ...(password ? { password } : {}),
         });
         toast.success("User updated", "Users");
       } else {
-        const created = await adminApi.createUser(form);
+        const created = await adminApi.createUser({
+          fullName: form.fullName,
+          email: form.email,
+          role: form.role,
+          status: form.status,
+          sendInvite: form.sendInvite,
+          ...(password ? { password } : {}),
+        });
         toast.success(created.invite?.message || "User created", "Users");
       }
       setCreating(false);
@@ -101,6 +112,21 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function onDelete() {
+    if (!confirmDelete) return;
+    setSaving(true);
+    try {
+      await adminApi.deleteUser(confirmDelete.id);
+      toast.success("User deleted", "Users");
+      setConfirmDelete(null);
+      await load();
+    } catch (err) {
+      toast.error(userFacingError(err, "Delete failed"));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div>
       <OverlayLoader open={saving} label="Saving user…" />
@@ -108,7 +134,7 @@ export default function AdminUsersPage() {
         <AdminPageIntro
           eyebrow="Operations"
           title="Users"
-          subtitle="Create, edit, deactivate, and invite portal accounts."
+          subtitle="Create, edit, set passwords, deactivate, invite, and delete portal accounts."
         />
         <button
           type="button"
@@ -168,8 +194,9 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3"><StatusPill status={row.status} /></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-3">
-                      <button type="button" className="text-brass hover:underline" onClick={() => { setEditing(row); setCreating(false); setForm({ fullName: row.fullName, email: row.email, role: row.role, status: row.status, sendInvite: false }); }}>Edit</button>
+                      <button type="button" className="text-brass hover:underline" onClick={() => { setEditing(row); setCreating(false); setForm({ fullName: row.fullName, email: row.email, role: row.role, status: row.status, password: "", sendInvite: false }); }}>Edit</button>
                       <button type="button" className="text-brass hover:underline" onClick={() => onInvite(row.id)}>Send reset</button>
+                      <button type="button" className="text-red-800 hover:underline" onClick={() => setConfirmDelete(row)}>Delete</button>
                     </div>
                   </td>
                 </tr>
@@ -207,6 +234,17 @@ export default function AdminUsersPage() {
               <option value="PENDING">Pending</option>
             </select>
           </label>
+          <label className="block text-sm text-muted">
+            {editing ? "New password (optional)" : "Password (optional)"}
+            <input
+              type="password"
+              minLength={8}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder={editing ? "Leave blank to keep the current password" : "Leave blank to send a set-password email"}
+              className="mt-2 w-full border border-line px-4 py-3"
+            />
+          </label>
           {!editing ? (
             <label className="flex items-center gap-2 text-sm text-muted">
               <input type="checkbox" checked={form.sendInvite} onChange={(e) => setForm({ ...form, sendInvite: e.target.checked })} />
@@ -216,6 +254,17 @@ export default function AdminUsersPage() {
           <LoadingButton type="submit" loading={saving} className="hidden">Save</LoadingButton>
         </form>
       </Modal>
+
+      <Modal
+        open={Boolean(confirmDelete)}
+        title="Delete user"
+        description="This removes the account from the portal. Linked leadership seats stay in place without a login."
+        confirmLabel="Delete"
+        tone="danger"
+        loading={saving}
+        onConfirm={onDelete}
+        onClose={() => setConfirmDelete(null)}
+      />
     </div>
   );
 }

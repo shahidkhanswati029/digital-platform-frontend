@@ -87,7 +87,7 @@ export default function AdminMediaPage() {
       <AdminPageIntro
         eyebrow="System"
         title="Media library"
-        subtitle="Upload images and documents, then reuse them on pages, people, gallery, and site settings."
+        subtitle="Upload images to Cloudinary when configured, keep PDFs in the database, then reuse them on pages, people, gallery, and site settings."
       />
       <div className="mb-6 border border-line bg-paper p-5">
         <label className="block text-sm text-muted">

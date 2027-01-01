@@ -90,9 +90,9 @@ export function Panel({
 
 export function StatusPill({ status }: { status: string }) {
   const tone =
-    status === "APPROVED" || status === "SCHEDULED" || status === "ACTIVE"
+    status === "APPROVED" || status === "SCHEDULED" || status === "ACTIVE" || status === "Published"
       ? "border-brass/40 bg-brass/10 text-leather"
-      : status === "REJECTED" || status === "CANCELLED"
+      : status === "REJECTED" || status === "CANCELLED" || status === "Unpublished"
         ? "border-red-700/30 bg-red-700/10 text-red-800"
         : status === "UNDER_REVIEW" || status === "DRAFT"
           ? "border-line bg-mist text-muted"
